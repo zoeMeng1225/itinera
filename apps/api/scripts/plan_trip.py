@@ -37,7 +37,7 @@ def main() -> None:
     # 3. Create the client (it reads the key from the environment by itself)
     client = anthropic.Anthropic()
 
-    # 4. call the model
+    # 4. Call the model
     response = client.messages.create(
         model=MODEL,
         max_tokens=MAX_TOKENS,
@@ -45,7 +45,7 @@ def main() -> None:
         messages=[{"role": "user", "content": args.request}],
     )
 
-    # 5. TODO: join the text blocks and check stop_reason
+    # 5. join the text blocks and check stop_reason
     itinerary = "\n".join(block.text for block in response.content if isinstance(block, TextBlock))
 
     if response.stop_reason == "refusal":
