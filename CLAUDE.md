@@ -26,7 +26,7 @@ CI runs lint, format check, type check and tests on every PR. Run all four befor
 ## Python conventions
 
 - Add dependencies with `uv add` (`uv add --dev` for tooling), never pip. Commit `uv.lock`.
-- Type every function, tests included. mypy runs in strict mode; fix the type rather than adding `# type: ignore`.
+- Type every function, tests included. mypy runs in strict mode; fix the type where you can. Never add a bare `# type: ignore`. An ignore is allowed only with a specific error code and a comment on the same line saying why, for example `# type: ignore[prop-decorator]  # mypy can't type decorators on @property`.
 - Return Pydantic models from endpoints, not bare dicts.
 - Every endpoint has a test in `apps/api/tests`.
 

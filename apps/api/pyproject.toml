@@ -6,6 +6,7 @@ requires-python = "==3.12.*"
 dependencies = [
     "anthropic>=2.21.0",
     "fastapi>=0.167.0",
+    "httpx2>=2.18.1",
     "uvicorn>=0.56.0",
 ]
 
@@ -27,7 +28,6 @@ pythonpath = ["."]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.1",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
