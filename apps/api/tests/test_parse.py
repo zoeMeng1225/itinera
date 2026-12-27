@@ -1,16 +1,16 @@
 """parse_trip_request with a fake Anthropic client: no API calls, no key needed (issue #6)."""
 
-import copy
 from datetime import date
-from typing import Any, cast
+from typing import cast
 
 import pytest
 from anthropic import Anthropic, transform_schema
-from anthropic.types import Message, StopReason, TextBlock, Usage
 from pydantic import ValidationError
 
 from app.models import TripRequest
 from app.parse import TripParseError, parse_trip_request
+from tests.fakes import FakeClient
+from tests.fakes import text_message as make_message
 
 TODAY = date(2026, 12, 22)  # a Tuesday
 REQUEST = "This Saturday, 3 days in Vancouver for two, relaxed, love nature and food"
@@ -23,38 +23,6 @@ VALID_JSON = (
 TOO_MANY_DAYS_JSON = VALID_JSON.replace('"days": 3', '"days": 21')
 LOWERCASE_CURRENCY_JSON = VALID_JSON.replace('"budget_currency": null', '"budget_currency": "usd"')
 TRUNCATED_JSON = '{"city": "Vancouver", "start_da'
-
-
-def make_message(text: str, stop_reason: StopReason = "end_turn") -> Message:
-    return Message(
-        id="msg_test",
-        type="message",
-        role="assistant",
-        model="claude-haiku-5-5",
-        content=[TextBlock(type="text", text=text)] if text else [],
-        stop_reason=stop_reason,
-        usage=Usage(input_tokens=100, output_tokens=50),
-    )
-
-
-class FakeMessages:
-    """Stands in for client.messages: returns queued replies and records each call."""
-
-    def __init__(self, replies: list[Message]) -> None:
-        self._replies = list(replies)
-        self.calls: list[dict[str, Any]] = []
-
-    def create(self, **kwargs: Any) -> Message:
-        # Deep copy, so a messages list the caller appends to later doesn't change this record.
-        self.calls.append(copy.deepcopy(kwargs))
-        if not self._replies:
-            raise AssertionError("parse_trip_request made more API calls than the test expected")
-        return self._replies.pop(0)
-
-
-class FakeClient:
-    def __init__(self, replies: list[Message]) -> None:
-        self.messages = FakeMessages(replies)
 
 
 def run(fake: FakeClient, text: str = REQUEST) -> TripRequest:
