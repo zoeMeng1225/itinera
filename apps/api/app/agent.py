@@ -1,4 +1,4 @@
-"""A hand-written agent loop: Claude calles the weather tool until it can answer (issue #8)."""
+"""A hand-written agent loop: Claude calls the weather tool until it can answer (issue #8)."""
 
 import logging
 from datetime import date
@@ -67,7 +67,6 @@ class WeatherInput(BaseModel):
 
 
 def run_agent(question: str, *, client: Anthropic, today: date, max_turns: int = 5) -> AgentResult:
-    # ① 新加：调用 API 之前先检查，0 或负数直接报错
     if max_turns < 1:
         raise ValueError("max_turns must be at least 1")
 
@@ -93,7 +92,6 @@ def run_agent(question: str, *, client: Anthropic, today: date, max_turns: int =
         cost_usd += calculate_cost_usd(response.usage.input_tokens, response.usage.output_tokens)
         answer = _text_of(response)
 
-        # ② 替换掉原来的 if response.stop_reason != "tool_use": return ...
         tool_uses = [block for block in response.content if isinstance(block, ToolUseBlock)]
         stop: StopReason | None = None
         if response.stop_reason != "tool_use":
@@ -115,13 +113,11 @@ def run_agent(question: str, *, client: Anthropic, today: date, max_turns: int =
 
         # The whole reply goes back unchanged, thinking blocks included.
         messages.append({"role": "assistant", "content": response.content})
-        # ③ 直接用上面算好的 tool_uses
         results = [_run_tool(block) for block in tool_uses]
 
         # Every tool result goes in ONE user message.
         messages.append({"role": "user", "content": results})
 
-    # ④ 替换掉原来循环后面的 return AgentResult(...)
     raise AssertionError("unreachable: the last turn always returns")
 
 
