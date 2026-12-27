@@ -28,3 +28,12 @@ uv run ruff format --check .
 uv run mypy .
 uv run pytest
 ```
+
+## Data sources
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wherever Open-Meteo data is shown,
+credit it with a link to open-meteo.com.
+
+The free Open-Meteo API used here is for non-commercial use only. Commercial use needs an
+Open-Meteo API key and its `customer-` endpoints.
